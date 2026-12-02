@@ -1,6 +1,7 @@
 from collections import Counter
 from math import prod
 from typing import Dict
+
 def parse_input() -> Dict[int, int]:
     occurrences: Dict[int, int] = Counter()
     with open("input.txt") as f:
