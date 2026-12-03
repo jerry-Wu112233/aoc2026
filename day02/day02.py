@@ -1,6 +1,3 @@
-from collections import Counter
-from itertools import chain
-
 def parse_input() -> str:
     with open("day02/input.txt") as f:
         return f.readline().strip()
