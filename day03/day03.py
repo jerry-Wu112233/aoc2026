@@ -1,10 +1,19 @@
+from itertools import combinations
 import math
-from typing import Dict
+from typing import Dict, NamedTuple
 
+class Coord(NamedTuple):
+    x: int
+    y: int
 
-Coord = tuple[int, int]
-Square = tuple[Coord, Coord, Coord, Coord]
+class Square(NamedTuple):
+    p1: Coord
+    p2: Coord
+    p3: Coord
+    p4: Coord
 
+    def normalized(self) -> "Square":
+        return Square(*sorted(self))
 
 def parse_input() -> tuple[Dict[Coord, str], int, int]:
     grid: Dict[Coord, str] = {}
@@ -34,50 +43,16 @@ def part_1() -> int:
 
 
 def part_2() -> int:
-    width: int = 0
-    length: int = 0
-    grid: Dict[Coord, str] = {}
-    grid, length, width = parse_input()
+    grid, _, _ = parse_input()
+    hits = {c for c, ch in grid.items() if ch == "#"}
 
-    found_squares: set[Square] = set()
-
-    for i in range(length):
-        for j in range(width):
-            for side_length in range(1, int(math.sqrt(length**2 + width**2))):
-                for square_candidate in _generate_all_squares((i, j), side_length):
-                    if square_candidate in found_squares:
-                        continue
-                    if _is_square(square_candidate, grid):
-                        found_squares.add(square_candidate)
-    return len(found_squares)
-
-
-def _generate_all_squares(top_left: Coord, side_length: int) -> set[Square]:
-    squares: set[Square] = set()
-    side_length_squared = side_length**2
-
-    for dx in range(side_length + 1):
-        dy_squared = side_length_squared - dx**2
-        dy = math.isqrt(dy_squared)
-        if dy**2 != dy_squared:
-            continue
-
-        for vector_dx, vector_dy in ((dx, dy), (-dx, dy), (dx, -dy), (-dx, -dy)):
-            for perpendicular_dx, perpendicular_dy in ((-vector_dy, vector_dx), (vector_dy, -vector_dx)):
-                p1 = top_left
-                p2 = (top_left[0] + vector_dx, top_left[1] + vector_dy)
-                p3 = (top_left[0] + vector_dx + perpendicular_dx, top_left[1] + vector_dy + perpendicular_dy)
-                p4 = (top_left[0] + perpendicular_dx, top_left[1] + perpendicular_dy)
-                sorted_points = tuple(sorted((p1, p2, p3, p4)))
-                square = (sorted_points[0], sorted_points[1], sorted_points[2], sorted_points[3])
-                squares.add(square)
-
-    return squares
-
-
-def _is_square(coords: Square, grid: Dict[Coord, str]) -> bool:
-    return all(coord in grid and grid[coord] == "#" for coord in coords)
-
+    count = 0
+    for (pr, pc), (qr, qc) in combinations(hits, 2):
+        dr, dc = qr - pr, qc - pc
+        for sr, sc in ((-dc, dr), (dc, -dr)): 
+            if (pr + sr, pc + sc) in hits and (qr + sr, qc + sc) in hits:
+                count += 1
+    return count // 4
 
 def _is_axis_aligned_square(top_left_coord: Coord, bot_right_coord: Coord, grid: Dict[Coord, str]) -> bool:
     if top_left_coord not in grid or bot_right_coord not in grid:
