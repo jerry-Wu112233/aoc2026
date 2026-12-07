@@ -2,9 +2,11 @@ from itertools import combinations
 import math
 from typing import Dict, NamedTuple
 
+
 class Coord(NamedTuple):
     x: int
     y: int
+
 
 class Square(NamedTuple):
     p1: Coord
@@ -14,6 +16,7 @@ class Square(NamedTuple):
 
     def normalized(self) -> "Square":
         return Square(*sorted(self))
+
 
 def parse_input() -> tuple[Dict[Coord, str], int, int]:
     grid: Dict[Coord, str] = {}
@@ -49,10 +52,11 @@ def part_2() -> int:
     count = 0
     for (pr, pc), (qr, qc) in combinations(hits, 2):
         dr, dc = qr - pr, qc - pc
-        for sr, sc in ((-dc, dr), (dc, -dr)): 
+        for sr, sc in ((-dc, dr), (dc, -dr)):
             if (pr + sr, pc + sc) in hits and (qr + sr, qc + sc) in hits:
                 count += 1
     return count // 4
+
 
 def _is_axis_aligned_square(top_left_coord: Coord, bot_right_coord: Coord, grid: Dict[Coord, str]) -> bool:
     if top_left_coord not in grid or bot_right_coord not in grid:

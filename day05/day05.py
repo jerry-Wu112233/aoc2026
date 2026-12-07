@@ -17,6 +17,7 @@ def part_1() -> int:
         unique_outputs.add(reduce(compute_next_state, commands, "0"))
     return sum(int(res) for res in unique_outputs)
 
+
 def part_2() -> int:
     unique_outputs: set[int] = set()
 
@@ -27,12 +28,11 @@ def part_2() -> int:
             continue
         if candidate in unique_outputs:
             continue
-        
+
         unique_outputs.add(candidate)
         for command in parse_input():
             stack.append(compute_next_state(candidate, command))
     return sum(int(res) for res in unique_outputs)
-
 
 
 def compute_next_state(current_str: str, command_str: str) -> str:
@@ -80,5 +80,3 @@ def delete_rightmost(original: str) -> str:
     if len(original) == 1:
         return "0"
     return original[:-1]
-
-
